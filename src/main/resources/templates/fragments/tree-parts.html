@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Personenkarte im Baum -->
+<a th:fragment="card(p, focusId)" class="person-card"
+   th:classappend="${p.genderCss + (p.id == focusId ? ' is-focus' : '') + (p.deceased ? ' is-deceased' : '')}"
+   th:href="@{/trees/{t}/persons/{id}(t=${familyTree.id}, id=${p.id})}">
+    <span class="card-photo">
+        <img th:if="${p.imagePath != null}" th:src="${p.imagePath}" alt="">
+        <span th:unless="${p.imagePath != null}" th:text="${p.initials}">AB</span>
+    </span>
+    <span>
+        <span class="card-name" th:text="${p.fullName}">Name</span>
+        <span class="card-life" th:text="${p.lifeSpan}" style="display:block"></span>
+    </span>
+</a>
+
+<!-- Rekursiver Baumknoten: Person (+ Partner) und darunter die Kinder -->
+<li th:fragment="node(n, focusId)">
+    <div class="couple">
+        <a th:replace="~{fragments/tree-parts :: card(${n.person}, ${focusId})}"></a>
+        <th:block th:each="link : ${n.partners}">
+            <span class="union" th:classappend="${link.css}" th:title="${link.label}"></span>
+            <a th:replace="~{fragments/tree-parts :: card(${link.person}, ${focusId})}"></a>
+        </th:block>
+    </div>
+    <ul th:if="${!n.children.isEmpty()}">
+        <th:block th:each="c : ${n.children}">
+            <li th:replace="~{fragments/tree-parts :: node(${c}, ${focusId})}"></li>
+        </th:block>
+    </ul>
+</li>
+
+<!-- Kleiner Link in der Seitenleiste -->
+<a th:fragment="plink(p)" class="plink"
+   th:href="@{/trees/{t}/persons/{id}(t=${familyTree.id}, id=${p.id})}">
+    <span class="mini-avatar" th:classappend="${p.genderCss}" th:text="${p.initials}">AB</span>
+    <span>
+        <span th:text="${p.fullName}">Name</span>
+        <small th:text="${p.lifeSpan}"></small>
+    </span>
+</a>
+
+</body>
+</html>

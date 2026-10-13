@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stammbäume')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('trees', null)}"></header>
+
+<main class="page">
+  <div class="panel">
+    <div class="page-head">
+      <h1>Meine Stammbäume</h1>
+    </div>
+
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <form class="create-tree" th:action="@{/trees}" method="post">
+      <input type="text" name="name" required
+             placeholder="Name des neuen Stammbaums, z. B. Familie Leschnik"
+             aria-label="Name des Stammbaums">
+      <button class="btn" type="submit">Stammbaum erstellen</button>
+    </form>
+
+    <div class="tree-grid" th:if="${!summaries.isEmpty()}">
+      <article class="tree-card" th:each="s : ${summaries}">
+        <h2 th:text="${s.tree.name}">Familie</h2>
+        <p class="muted" th:text="${s.personCount} + (${s.personCount == 1} ? ' Person' : ' Personen')">0 Personen</p>
+        <div class="tree-card-actions">
+          <a class="btn btn-sm" th:href="@{/trees/{id}(id=${s.tree.id})}">Öffnen</a>
+          <form th:action="@{/trees/{id}/delete(id=${s.tree.id})}" method="post"
+                onsubmit="return confirm('Stammbaum samt allen Personen endgültig löschen?')">
+            <button class="btn btn-danger btn-sm" type="submit">Löschen</button>
+          </form>
+        </div>
+      </article>
+    </div>
+
+    <div class="empty" th:if="${summaries.isEmpty()}">
+      <h2>Noch kein Stammbaum</h2>
+      <p>Gib oben einen Namen ein und lege deinen ersten Stammbaum an.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

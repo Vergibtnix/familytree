@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Personen')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('persons', ${familyTree})}"></header>
+
+<main class="page">
+    <div class="panel">
+        <div class="page-head">
+            <h1 th:text="'Personen in ' + ${familyTree.name}">Personen</h1>
+            <a class="btn" th:href="@{/trees/{t}/persons/new(t=${familyTree.id})}">Person hinzufügen</a>
+        </div>
+
+        <form class="search" th:action="@{/trees/{t}/persons(t=${familyTree.id})}" method="get">
+            <input type="search" name="q" th:value="${q}" placeholder="Nach Vor- oder Nachname suchen" aria-label="Suche">
+            <button class="btn btn-ghost" type="submit">Suchen</button>
+        </form>
+
+        <table th:if="${!persons.isEmpty()}">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Lebensdaten</th>
+                <th>Geburtsort</th>
+                <th>Beruf</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${persons}">
+                <td>
+                    <a class="name" th:href="@{/trees/{t}/persons/{id}(t=${familyTree.id}, id=${p.id})}"
+                       th:text="${p.fullName}">Name</a>
+                </td>
+                <td th:text="${p.lifeSpan}"></td>
+                <td th:text="${p.birthPlace}"></td>
+                <td th:text="${p.occupation}"></td>
+                <td class="actions">
+                    <a class="btn btn-ghost btn-sm"
+                       th:href="@{/trees/{t}/persons/{id}/edit(t=${familyTree.id}, id=${p.id})}">Bearbeiten</a>
+                    <form class="inline-form"
+                          th:action="@{/trees/{t}/persons/{id}/delete(t=${familyTree.id}, id=${p.id}, back='persons')}"
+                          method="post"
+                          onsubmit="return confirm('Person wirklich löschen? Kinder und Partner bleiben erhalten.')">
+                        <button class="btn btn-danger btn-sm" type="submit">Löschen</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="empty" th:if="${persons.isEmpty()}">
+            <h2 th:text="${q != null && !q.isBlank()} ? 'Keine Treffer' : 'Noch keine Personen'">Noch keine Personen</h2>
+            <p th:text="${q != null && !q.isBlank()} ? 'Probiere einen anderen Namen.' : 'Lege die erste Person an, um diesen Stammbaum zu beginnen.'"></p>
+            <a class="btn" th:unless="${q != null && !q.isBlank()}"
+               th:href="@{/trees/{t}/persons/new(t=${familyTree.id})}">Erste Person anlegen</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

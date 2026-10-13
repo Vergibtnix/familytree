@@ -1,0 +1,462 @@
+:root {
+    --bg: #e8eeea;
+    --surface: #fbfcfa;
+    --surface-2: #f0f4f1;
+    --ink: #17302c;
+    --muted: #5d726d;
+    --line: #9bb3ac;
+    --border: #d3dfd9;
+    --accent: #0e6b5f;
+    --accent-ink: #ffffff;
+    --accent-soft: #d6ebe6;
+    --danger: #a3302f;
+    --male: #3b6ea5;
+    --female: #b5476b;
+    --other: #7a7f86;
+    --radius: 10px;
+    --serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --link: 2px;
+    --gap: 28px;
+    --married: #0e6b5f;
+    --partner: #b7791f;
+    --former: #8a9a95;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Topbar ---------- */
+
+.topbar {
+    height: 60px;
+    background: var(--ink);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+}
+
+.brand {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: .01em;
+}
+
+.topnav { display: flex; align-items: center; gap: 6px; }
+
+.topnav a {
+    color: #d9e6e1;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+.topnav a:hover { background: rgba(255,255,255,.1); }
+.topnav a.active { background: rgba(255,255,255,.16); color: #fff; }
+.topnav a.btn { color: var(--accent-ink); background: var(--accent); }
+
+/* ---------- Buttons & Formulare ---------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    padding: 9px 16px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--border); }
+.btn-ghost:hover { background: var(--surface-2); filter: none; }
+.btn-danger { background: transparent; color: var(--danger); border-color: #e1bcbb; }
+.btn-danger:hover { background: #f8e9e8; filter: none; }
+.btn-sm { padding: 5px 10px; font-size: 13px; }
+
+label { display: block; font-weight: 500; margin-bottom: 4px; }
+
+input[type=text], input[type=search], input[type=date], select, textarea {
+    width: 100%;
+    font: inherit;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+}
+textarea { min-height: 110px; resize: vertical; }
+
+.field-error, .error {
+    color: var(--danger);
+    font-size: 13px;
+    margin-top: 4px;
+}
+.error {
+    background: #f8e9e8;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+}
+
+/* ---------- Seiten-Container (Liste, Formular) ---------- */
+
+.page { max-width: 960px; margin: 36px auto; padding: 0 20px; }
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+}
+
+.page-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.2; }
+h1 { font-size: 32px; }
+h2 { font-size: 22px; }
+
+.search { display: flex; gap: 8px; margin-bottom: 18px; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+th { font-weight: 600; color: var(--muted); font-size: 13px; }
+tbody tr:hover { background: var(--surface-2); }
+td a.name { font-family: var(--serif); font-size: 18px; text-decoration: none; }
+td a.name:hover { text-decoration: underline; }
+td.actions { text-align: right; white-space: nowrap; }
+
+.empty { text-align: center; padding: 56px 20px; color: var(--muted); }
+.empty h2 { color: var(--ink); margin-bottom: 8px; }
+.empty .btn { margin-top: 18px; }
+
+/* Formular */
+
+.form-section { margin-bottom: 28px; }
+.form-section > h2 { margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { margin-bottom: 14px; }
+.hint { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.radio-row { display: flex; gap: 18px; }
+.radio-row label { display: inline; font-weight: 400; margin-left: 4px; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ---------- Stammbaum-Layout ---------- */
+
+.shell {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    height: calc(100vh - 60px);
+}
+
+.sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.profile { text-align: center; }
+
+.avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: grid;
+    place-items: center;
+    background: var(--other);
+    color: #fff;
+    font-family: var(--serif);
+    font-size: 32px;
+    overflow: hidden;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar.male, .mini-avatar.male { background: var(--male); }
+.avatar.female, .mini-avatar.female { background: var(--female); }
+
+.profile h2 { font-size: 26px; }
+.profile .meta { color: var(--muted); margin-top: 2px; }
+
+.profile-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0 6px; }
+.profile-actions form { display: inline; }
+
+.side-section { margin-top: 24px; }
+.side-section h3 { font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+
+.plist { list-style: none; display: grid; gap: 6px; }
+
+.plink {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    background: var(--surface);
+}
+.plink:hover { background: var(--surface-2); }
+.plink small { color: var(--muted); display: block; line-height: 1.2; }
+
+.mini-avatar {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--other);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.row-with-action { display: flex; gap: 6px; align-items: center; }
+.row-with-action .plink { flex: 1; }
+.row-with-action form { flex: none; }
+
+.muted { color: var(--muted); }
+
+.partner-form { display: grid; gap: 8px; margin-top: 10px; }
+.partner-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.notes { white-space: pre-wrap; background: var(--surface-2); padding: 12px; border-radius: 8px; }
+
+/* ---------- Baum-Fläche ---------- */
+
+.stage { display: flex; flex-direction: column; min-width: 0; padding: 16px 20px 20px; gap: 12px; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar .spacer { flex: 1; }
+.toolbar select { width: 220px; }
+
+.viewport {
+    flex: 1;
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: grab;
+}
+.viewport.dragging { cursor: grabbing; user-select: none; }
+
+.canvas { width: max-content; min-width: 100%; padding: 40px 48px 64px; }
+
+/* Verbindungslinien (reines CSS, ul/li-Baum) */
+
+.tree ul {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--gap);
+    position: relative;
+    list-style: none;
+}
+.tree > ul { padding-top: 0; }
+
+.tree li {
+    list-style: none;
+    text-align: center;
+    position: relative;
+    padding: var(--gap) 10px 0;
+}
+.tree > ul > li { padding-top: 0; }
+
+.tree li::before,
+.tree li::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 50%;
+    width: 50%;
+    height: var(--gap);
+    border-top: var(--link) solid var(--line);
+}
+.tree li::after { right: auto; left: 50%; border-left: var(--link) solid var(--line); }
+
+.tree > ul > li::before, .tree > ul > li::after { display: none; }
+.tree li:only-child::before, .tree li:only-child::after { display: none; }
+.tree li:only-child { padding-top: 0; }
+.tree li:first-child::before, .tree li:last-child::after { border: 0 none; }
+.tree li:last-child::before { border-right: var(--link) solid var(--line); border-radius: 0 8px 0 0; }
+.tree li:first-child::after { border-radius: 8px 0 0 0; }
+
+.tree ul ul::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: var(--gap);
+    border-left: var(--link) solid var(--line);
+}
+
+/* Paar = Person + Partner nebeneinander */
+
+.couple { display: inline-flex; align-items: center; }
+
+.union {
+    flex: none;
+    width: 40px;
+    height: 0;
+    border-top: 3px solid var(--married);
+}
+.union.married { border-top: 6px double var(--married); }
+.union.partner { border-top: 3px dashed var(--partner); }
+.union.former  { border-top: 3px dotted var(--former); }
+
+/* Personenkarte: Streifen links codiert das Geschlecht */
+
+.person-card {
+    --tone: var(--other);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 196px;
+    padding: 10px 12px 10px 14px;
+    text-align: left;
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 6px solid var(--tone);
+    border-radius: 8px;
+    transition: box-shadow .15s, transform .15s;
+}
+.person-card.male { --tone: var(--male); }
+.person-card.female { --tone: var(--female); }
+.person-card:hover { box-shadow: 0 4px 14px rgba(23,48,44,.16); transform: translateY(-1px); }
+
+.person-card.is-focus {
+    border-color: var(--accent);
+    border-left-color: var(--tone);
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 4px 14px rgba(23,48,44,.16);
+}
+
+.person-card.is-deceased { background: var(--surface-2); }
+
+.card-photo {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--tone);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    overflow: hidden;
+}
+.card-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.card-name { font-family: var(--serif); font-size: 17px; font-weight: 600; line-height: 1.15; }
+.card-life { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; height: auto; }
+    .sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+    .viewport { min-height: 70vh; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .topnav a:not(.btn) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .person-card { transition: none; }
+}
+
+/* ---------- Stammbäume (Übersicht) ---------- */
+
+.create-tree { display: flex; gap: 8px; margin-bottom: 24px; }
+
+.tree-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.tree-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 6px solid var(--accent);
+    border-radius: 8px;
+    padding: 18px;
+}
+.tree-card h2 { font-size: 22px; margin-bottom: 4px; }
+.tree-card-actions { display: flex; gap: 8px; margin-top: 16px; }
+.tree-card-actions form { display: inline; }
+
+.crumb {
+    color: #fff;
+    font-family: var(--serif);
+    font-size: 17px;
+    padding: 0 8px 0 14px;
+    margin-left: 6px;
+    border-left: 1px solid rgba(255,255,255,.3);
+}
+
+.inline-form { display: inline; }
+
+/* ---------- Formular: Kinder-Auswahl ---------- */
+
+.check-list {
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    padding: 6px 12px;
+}
+.check-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.check-row label { margin: 0; font-weight: 400; }
+
+/* ---------- Partner-Tag & Legende ---------- */
+
+.tag {
+    flex: none;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    border: 1px solid var(--married);
+    color: var(--married);
+}
+.tag.partner { border-color: var(--partner); color: var(--partner); }
+.tag.former  { border-color: var(--former);  color: var(--muted); }
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    list-style: none;
+    font-size: 13px;
+    color: var(--muted);
+}
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend-parent {
+    width: 0;
+    height: 18px;
+    border-left: 2px solid var(--line);
+}

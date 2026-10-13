@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${title} + ' · FamilyTree'">FamilyTree</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;600&family=Public+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+<header class="topbar" th:fragment="navbar(active, ft)">
+  <a class="brand" th:href="@{/trees}">FamilyTree</a>
+  <nav class="topnav">
+    <a th:href="@{/trees}" th:classappend="${active == 'trees'} ? 'active'">Alle Stammbäume</a>
+    <th:block th:if="${ft != null}">
+      <span class="crumb" th:text="${ft.name}">Familie</span>
+      <a th:href="@{/trees/{id}(id=${ft.id})}" th:classappend="${active == 'tree'} ? 'active'">Stammbaum</a>
+      <a th:href="@{/trees/{id}/persons(id=${ft.id})}" th:classappend="${active == 'persons'} ? 'active'">Personen</a>
+      <a class="btn" th:href="@{/trees/{id}/persons/new(id=${ft.id})}">Person hinzufügen</a>
+    </th:block>
+  </nav>
+</header>
+</body>
+</html>

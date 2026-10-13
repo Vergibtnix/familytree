@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stammbaum')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('tree', ${familyTree})}"></header>
+
+<main class="page" th:if="${noPersons}">
+  <div class="panel empty">
+    <h2 th:text="${familyTree.name} + ' ist noch leer'">Stammbaum ist noch leer</h2>
+    <p>Beginne mit dir selbst oder dem ältesten bekannten Vorfahren.</p>
+    <a class="btn" th:href="@{/trees/{t}/persons/new(t=${familyTree.id})}">Erste Person anlegen</a>
+  </div>
+</main>
+
+<div class="shell" th:unless="${noPersons}">
+
+  <aside class="sidebar">
+    <div class="profile">
+      <div class="avatar" th:classappend="${details.person.genderCss}">
+        <img th:if="${details.person.imagePath != null}" th:src="${details.person.imagePath}" alt="">
+        <span th:unless="${details.person.imagePath != null}" th:text="${details.person.initials}">AB</span>
+      </div>
+      <h2 th:text="${details.person.fullName}">Name</h2>
+      <p class="meta" th:text="${details.person.lifeSpan}"></p>
+      <p class="meta" th:if="${details.person.birthPlace != null}" th:text="'Geboren in ' + ${details.person.birthPlace}"></p>
+      <p class="meta" th:if="${details.person.occupation != null}" th:text="${details.person.occupation}"></p>
+
+      <div class="profile-actions">
+        <a class="btn btn-sm"
+           th:href="@{/trees/{t}/persons/{id}/edit(t=${familyTree.id}, id=${details.person.id})}">Bearbeiten</a>
+        <a class="btn btn-ghost btn-sm"
+           th:href="@{/trees/{t}/persons/new(t=${familyTree.id}, parentId=${details.person.id})}">Kind hinzufügen</a>
+        <form th:action="@{/trees/{t}/persons/{id}/delete(t=${familyTree.id}, id=${details.person.id})}" method="post"
+              onsubmit="return confirm('Person wirklich löschen? Kinder und Partner bleiben erhalten.')">
+          <button class="btn btn-danger btn-sm" type="submit">Löschen</button>
+        </form>
+      </div>
+    </div>
+
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <section class="side-section">
+      <h3>Eltern</h3>
+      <ul class="plist">
+        <li th:if="${details.father != null}"><a th:replace="~{fragments/tree-parts :: plink(${details.father})}"></a></li>
+        <li th:if="${details.mother != null}"><a th:replace="~{fragments/tree-parts :: plink(${details.mother})}"></a></li>
+      </ul>
+      <p class="muted" th:if="${details.father == null && details.mother == null}">
+        Noch keine Eltern erfasst. Du kannst sie unter „Bearbeiten“ auswählen.
+      </p>
+    </section>
+
+    <section class="side-section">
+      <h3>Partner</h3>
+      <ul class="plist">
+        <li th:each="rel : ${details.partnerships}" class="row-with-action">
+          <a th:replace="~{fragments/tree-parts :: plink(${rel.otherThan(details.person.id)})}"></a>
+          <span class="tag" th:classappend="${rel.type.name().toLowerCase()}" th:text="${rel.type.label}">Verheiratet</span>
+          <form th:action="@{/trees/{t}/persons/{id}/partners/{rid}/delete(t=${familyTree.id}, id=${details.person.id}, rid=${rel.id})}" method="post">
+            <button class="btn btn-ghost btn-sm" type="submit">Trennen</button>
+          </form>
+        </li>
+      </ul>
+      <p class="muted" th:if="${details.partnerships.isEmpty()}">Kein Partner erfasst.</p>
+
+      <form class="partner-form"
+            th:action="@{/trees/{t}/persons/{id}/partners(t=${familyTree.id}, id=${details.person.id})}" method="post">
+        <div class="two">
+          <select name="partnerId" required aria-label="Partner auswählen">
+            <option value="">Partner wählen</option>
+            <th:block th:each="p : ${allPersons}">
+              <option th:if="${p.id != details.person.id}" th:value="${p.id}" th:text="${p.fullName}">Name</option>
+            </th:block>
+          </select>
+          <select name="type" aria-label="Art der Beziehung">
+            <option th:each="t : ${partnershipTypes}" th:value="${t.name()}" th:text="${t.label}">Verheiratet</option>
+          </select>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="submit">Partner hinzufügen</button>
+      </form>
+    </section>
+
+    <section class="side-section" th:if="${!details.children.isEmpty()}">
+      <h3>Kinder</h3>
+      <ul class="plist">
+        <li th:each="c : ${details.children}"><a th:replace="~{fragments/tree-parts :: plink(${c})}"></a></li>
+      </ul>
+    </section>
+
+    <section class="side-section" th:if="${!details.siblings.isEmpty()}">
+      <h3>Geschwister</h3>
+      <ul class="plist">
+        <li th:each="s : ${details.siblings}"><a th:replace="~{fragments/tree-parts :: plink(${s})}"></a></li>
+      </ul>
+    </section>
+
+    <section class="side-section" th:if="${!details.halfSiblings.isEmpty()}">
+      <h3>Halbgeschwister</h3>
+      <ul class="plist">
+        <li th:each="s : ${details.halfSiblings}"><a th:replace="~{fragments/tree-parts :: plink(${s})}"></a></li>
+      </ul>
+    </section>
+
+    <section class="side-section" th:if="${details.person.notes != null}">
+      <h3>Notizen</h3>
+      <p class="notes" th:text="${details.person.notes}"></p>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="toolbar">
+      <button class="btn btn-ghost btn-sm" id="zoom-out" type="button" aria-label="Verkleinern">−</button>
+      <button class="btn btn-ghost btn-sm" id="zoom-in" type="button" aria-label="Vergrößern">+</button>
+      <button class="btn btn-ghost btn-sm" id="zoom-center" type="button">Auf Auswahl zentrieren</button>
+      <span class="spacer"></span>
+      <select id="jump" aria-label="Zu Person springen">
+        <option value="">Zu Person springen</option>
+        <option th:each="p : ${allPersons}"
+                th:value="@{/trees/{t}/persons/{id}(t=${familyTree.id}, id=${p.id})}"
+                th:text="${p.fullName}">Name</option>
+      </select>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <div class="canvas" id="canvas">
+        <div class="tree">
+          <ul>
+            <li th:replace="~{fragments/tree-parts :: node(${treeRoot}, ${focusId})}"></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <ul class="legend">
+      <li><span class="union married"></span> Verheiratet</li>
+      <li><span class="union partner"></span> Partnerschaft</li>
+      <li><span class="union former"></span> Ehemalig</li>
+      <li><span class="legend-parent"></span> Eltern und Kinder</li>
+    </ul>
+  </section>
+</div>
+
+<script th:src="@{/js/tree.js}" th:unless="${noPersons}"></script>
+</body>
+</html>
