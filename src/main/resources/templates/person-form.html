@@ -10,10 +10,29 @@
       <h1 th:text="${edit} ? 'Person bearbeiten' : 'Neue Person'">Neue Person</h1>
     </div>
 
+    <p class="success" th:if="${success}" th:text="${success}"></p>
+
+    <p class="hint" th:unless="${edit}">
+      Ohne Eltern, Partner oder Kinder steht die Person als eigene Karte im Stammbaum.
+      Verbinden kannst du sie später mit dem „+“ an jeder Karte.
+    </p>
+
     <form th:action="${edit} ? @{/trees/{t}/persons/{id}(t=${familyTree.id}, id=${person.id})} : @{/trees/{t}/persons(t=${familyTree.id})}"
           th:object="${person}" method="post">
 
       <p class="error" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+
+      <div class="dup-box" th:if="${duplicateOf != null}">
+        <p>
+          Ähnliche Person gefunden:
+          <a th:href="@{/trees/{t}/persons/{id}/edit(t=${familyTree.id}, id=${duplicateOf.id})}"
+             th:text="${duplicateOf.fullName + ' ' + duplicateOf.lifeSpan}">Name</a>
+        </p>
+        <label class="check-inline">
+          <input type="checkbox" th:field="*{force}">
+          Trotzdem als neue Person anlegen
+        </label>
+      </div>
 
       <section class="form-section">
         <h2>Name</h2>
@@ -96,6 +115,20 @@
 
       <section class="form-section">
         <h2>Partner</h2>
+
+        <div class="partner-existing" th:if="${edit && !partnerships.isEmpty()}">
+          <div class="row-with-action" th:each="rel : ${partnerships}">
+                        <span class="plink static">
+                            <span class="mini-avatar" th:classappend="${rel.otherThan(person.id).genderCss}"
+                                  th:text="${rel.otherThan(person.id).initials}">AB</span>
+                            <span th:text="${rel.otherThan(person.id).fullName}">Name</span>
+                        </span>
+            <span class="tag" th:classappend="${rel.type.name().toLowerCase()}" th:text="${rel.type.label}">Verheiratet</span>
+            <button type="submit" class="btn btn-ghost btn-sm"
+                    th:attr="form=${'unlink-' + rel.id}">Trennen</button>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="field">
             <label for="partnerId" th:text="${edit} ? 'Weiteren Partner hinzufügen' : 'Partner'">Partner</label>
@@ -115,7 +148,6 @@
             </select>
           </div>
         </div>
-        <p class="hint" th:if="${edit}">Bestehende Partner verwaltest du in der Seitenleiste des Stammbaums.</p>
       </section>
 
       <section class="form-section">
@@ -138,11 +170,18 @@
       </section>
 
       <div class="form-actions">
-        <a class="btn btn-ghost"
-           th:href="${edit} ? @{/trees/{t}/persons/{id}(t=${familyTree.id}, id=${person.id})} : @{/trees/{t}(t=${familyTree.id})}">Abbrechen</a>
+        <button type="submit" class="btn btn-danger push-left" form="delete-person" th:if="${edit}"
+                onclick="return confirm('Person wirklich löschen? Kinder und Partner bleiben erhalten.')">Löschen</button>
+        <a class="btn btn-ghost" th:href="@{/trees/{t}(t=${familyTree.id})}">Abbrechen</a>
         <button class="btn" type="submit">Speichern</button>
       </div>
     </form>
+
+    <!-- Eigene Formulare für Löschen und Trennen (HTML erlaubt keine verschachtelten Formulare) -->
+    <form id="delete-person" method="post" th:if="${edit}"
+          th:action="@{/trees/{t}/persons/{id}/delete(t=${familyTree.id}, id=${person.id})}"></form>
+    <form th:each="rel : ${partnerships}" th:id="${'unlink-' + rel.id}" method="post"
+          th:action="@{/trees/{t}/persons/{id}/partners/{rid}/delete(t=${familyTree.id}, id=${person.id}, rid=${rel.id})}"></form>
   </div>
 </main>
 </body>

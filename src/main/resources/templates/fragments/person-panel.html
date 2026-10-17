@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Kleiner Link: ein Klick wählt die Person im Baum aus -->
+<a th:fragment="plink(p, role)" class="plink"
+   th:href="@{/trees/{t}(t=${familyTree.id}, selected=${p.id})}"
+   th:attr="data-select=${p.id}">
+  <span class="mini-avatar" th:classappend="${p.genderCss}" th:text="${p.initials}">AB</span>
+  <span>
+        <span th:text="${p.fullName}">Name</span>
+        <small th:text="${role == null ? p.lifeSpan : (p.lifeSpan.isEmpty() ? role : role + ', ' + p.lifeSpan)}"></small>
+    </span>
+</a>
+
+<!-- Details der ausgewählten Person (Modell-Variable: d) -->
+<div th:fragment="panel">
+
+  <div class="profile">
+    <div class="avatar" th:classappend="${d.person.genderCss}">
+      <img th:if="${d.person.imagePath != null}" th:src="${d.person.imagePath}" alt="">
+      <span th:unless="${d.person.imagePath != null}" th:text="${d.person.initials}">AB</span>
+    </div>
+    <h2 th:text="${d.person.fullName}">Name</h2>
+    <p class="meta" th:text="${d.person.lifeSpan}"></p>
+    <p class="meta" th:if="${d.person.birthPlace != null}" th:text="'Geboren in ' + ${d.person.birthPlace}"></p>
+    <p class="meta" th:if="${d.person.occupation != null}" th:text="${d.person.occupation}"></p>
+
+    <div class="profile-actions">
+      <a class="btn btn-sm"
+         th:href="@{/trees/{t}/persons/{id}/edit(t=${familyTree.id}, id=${d.person.id})}">Bearbeiten</a>
+      <form th:action="@{/trees/{t}/persons/{id}/delete(t=${familyTree.id}, id=${d.person.id})}" method="post"
+            onsubmit="return confirm('Person wirklich löschen? Kinder und Partner bleiben erhalten.')">
+        <button class="btn btn-danger btn-sm" type="submit">Löschen</button>
+      </form>
+    </div>
+  </div>
+
+  <section class="side-section">
+    <h3>Hinzufügen</h3>
+    <div class="add-buttons"
+         th:attr="data-person=${d.person.id}, data-name=${d.person.fullName}, data-lastname=${d.person.lastName}">
+      <button type="button" class="btn btn-ghost btn-sm" data-add="FATHER" th:if="${d.father == null}">+ Vater</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-add="MOTHER" th:if="${d.mother == null}">+ Mutter</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-add="PARTNER">+ Partner</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-add="CHILD">+ Kind</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-add="SIBLING"
+              th:if="${d.father != null || d.mother != null}">+ Geschwister</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-add="STEPMOTHER"
+              th:if="${d.father != null}">+ Stiefmutter</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-add="STEPFATHER"
+              th:if="${d.mother != null}">+ Stiefvater</button>
+    </div>
+  </section>
+
+  <section class="side-section" th:if="${d.father != null || d.mother != null}">
+    <h3>Eltern</h3>
+    <ul class="plist">
+      <li th:if="${d.father != null}"><a th:replace="~{fragments/person-panel :: plink(${d.father}, 'Vater')}"></a></li>
+      <li th:if="${d.mother != null}"><a th:replace="~{fragments/person-panel :: plink(${d.mother}, 'Mutter')}"></a></li>
+    </ul>
+  </section>
+
+  <section class="side-section" th:if="${!d.stepParents.isEmpty()}">
+    <h3>Stiefeltern</h3>
+    <ul class="plist">
+      <li th:each="s : ${d.stepParents}">
+        <a th:replace="~{fragments/person-panel :: plink(${s}, ${s.stepParentLabel})}"></a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="side-section">
+    <h3>Partner</h3>
+    <ul class="plist">
+      <li th:each="rel : ${d.partnerships}" class="row-with-action">
+        <a th:replace="~{fragments/person-panel :: plink(${rel.otherThan(d.person.id)}, null)}"></a>
+        <span class="tag" th:classappend="${rel.type.name().toLowerCase()}" th:text="${rel.type.label}">Verheiratet</span>
+        <form th:action="@{/trees/{t}/persons/{id}/partners/{rid}/delete(t=${familyTree.id}, id=${d.person.id}, rid=${rel.id}, back='tree')}"
+              method="post">
+          <button class="btn btn-ghost btn-sm" type="submit">Trennen</button>
+        </form>
+      </li>
+    </ul>
+    <p class="muted" th:if="${d.partnerships.isEmpty()}">Kein Partner erfasst.</p>
+  </section>
+
+  <section class="side-section" th:if="${!d.children.isEmpty()}">
+    <h3>Kinder</h3>
+    <ul class="plist">
+      <li th:each="c : ${d.children}"><a th:replace="~{fragments/person-panel :: plink(${c}, null)}"></a></li>
+    </ul>
+  </section>
+
+  <section class="side-section" th:if="${!d.stepChildren.isEmpty()}">
+    <h3>Stiefkinder</h3>
+    <ul class="plist">
+      <li th:each="c : ${d.stepChildren}"><a th:replace="~{fragments/person-panel :: plink(${c}, null)}"></a></li>
+    </ul>
+  </section>
+
+  <section class="side-section" th:if="${!d.siblings.isEmpty()}">
+    <h3>Geschwister</h3>
+    <ul class="plist">
+      <li th:each="s : ${d.siblings}"><a th:replace="~{fragments/person-panel :: plink(${s}, null)}"></a></li>
+    </ul>
+  </section>
+
+  <section class="side-section" th:if="${!d.halfSiblings.isEmpty()}">
+    <h3>Halbgeschwister</h3>
+    <ul class="plist">
+      <li th:each="s : ${d.halfSiblings}"><a th:replace="~{fragments/person-panel :: plink(${s}, null)}"></a></li>
+    </ul>
+  </section>
+
+  <section class="side-section" th:if="${d.person.notes != null}">
+    <h3>Notizen</h3>
+    <p class="notes" th:text="${d.person.notes}"></p>
+  </section>
+</div>
+
+</body>
+</html>

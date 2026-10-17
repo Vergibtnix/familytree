@@ -75,4 +75,10 @@ public class Person {
     public String getGenderCss() {
         return gender == null ? "other" : gender.name().toLowerCase();
     }
+
+    public String getStepParentLabel() {
+        if (gender == Gender.FEMALE) return "Stiefmutter";
+        if (gender == Gender.MALE) return "Stiefvater";
+        return "Stiefelternteil";
+    }
 }

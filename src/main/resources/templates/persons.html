@@ -1,60 +1,246 @@
 <!DOCTYPE html>
+<!DOCTYPE html>
+<!--/*@thymesVar id="person" type="at.leschnik.familytree.dto.PersonForm"*/-->
 <html lang="de" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Personen')}"></head>
+<head th:replace="~{fragments/layout :: head(${edit} ? 'Person bearbeiten' : 'Neue Person')}"><title>FamTree</title></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar('persons', ${familyTree})}"></header>
 
 <main class="page">
     <div class="panel">
         <div class="page-head">
-            <h1 th:text="'Personen in ' + ${familyTree.name}">Personen</h1>
-            <a class="btn" th:href="@{/trees/{t}/persons/new(t=${familyTree.id})}">Person hinzufügen</a>
+            <h1 th:text="${edit} ? 'Person bearbeiten' : 'Neue Person'">Neue Person</h1>
         </div>
 
-        <form class="search" th:action="@{/trees/{t}/persons(t=${familyTree.id})}" method="get">
-            <input type="search" name="q" th:value="${q}" placeholder="Nach Vor- oder Nachname suchen" aria-label="Suche">
-            <button class="btn btn-ghost" type="submit">Suchen</button>
+        <p class="success" th:if="${success}" th:text="${success}"></p>
+
+        <p class="hint" th:unless="${edit}">
+            Du kannst Eltern, Stiefeltern, Partner und Kinder direkt aus den vorhandenen Personen auswählen.
+            Ohne Verbindung steht die Person als eigene Karte im Stammbaum.
+        </p>
+        <p class="hint" th:if="${edit}">
+            Hier kannst du jederzeit Beziehungen zu bereits vorhandenen Personen nachtragen.
+        </p>
+
+        <form th:with="actionUrl=${edit ? '/trees/' + familyTree.id + '/persons/' + person.id : '/trees/' + familyTree.id + '/persons'}"
+              th:action="@{${actionUrl}}"
+              th:object="${person}" method="post">
+
+            <p class="error" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+
+            <div class="dup-box" th:if="${duplicateOf != null}">
+                <p>
+                    Ähnliche Person gefunden:
+                    <a th:href="@{/trees/{t}/persons/{id}/edit(t=${familyTree.id}, id=${duplicateOf.id})}"
+                       th:text="${duplicateOf.fullName + ' ' + duplicateOf.lifeSpan}">Name</a>
+                </p>
+                <label class="check-inline">
+                    <input type="checkbox" th:field="*{force}">
+                    Trotzdem als neue Person anlegen
+                </label>
+            </div>
+
+            <section class="form-section">
+                <h2>Name</h2>
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="firstName">Vorname</label>
+                        <input type="text" id="firstName" th:field="*{firstName}" autofocus>
+                        <p class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></p>
+                    </div>
+                    <div class="field">
+                        <label for="lastName">Nachname</label>
+                        <input type="text" id="lastName" th:field="*{lastName}">
+                        <p class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></p>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Geschlecht</label>
+                    <div class="radio-row">
+                        <span th:each="g : ${genders}">
+                            <input type="radio" th:field="*{gender}" th:value="${g.name()}">
+                            <label th:for="${#ids.prev('gender')}" th:text="${g.label}">Männlich</label>
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <h2>Leben</h2>
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="birthDate">Geburtsdatum</label>
+                        <input type="date" id="birthDate" th:field="*{birthDate}">
+                    </div>
+                    <div class="field">
+                        <label for="deathDate">Sterbedatum</label>
+                        <input type="date" id="deathDate" th:field="*{deathDate}">
+                    </div>
+                    <div class="field">
+                        <label for="birthPlace">Geburtsort</label>
+                        <input type="text" id="birthPlace" th:field="*{birthPlace}">
+                    </div>
+                    <div class="field">
+                        <label for="occupation">Beruf</label>
+                        <input type="text" id="occupation" th:field="*{occupation}">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="notes">Notizen</label>
+                    <textarea id="notes" th:field="*{notes}"></textarea>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <h2>Eltern</h2>
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="fatherId">Vater</label>
+                        <select id="fatherId" th:field="*{fatherId}">
+                            <option value="">Unbekannt</option>
+                            <th:block th:each="p : ${allPersons}">
+                                <option th:if="${p.id != person.id && p.gender?.name() != 'FEMALE'}"
+                                        th:value="${p.id}"
+                                        th:text="${p.fullName + ' ' + p.lifeSpan}">Name</option>
+                            </th:block>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="motherId">Mutter</label>
+                        <select id="motherId" th:field="*{motherId}">
+                            <option value="">Unbekannt</option>
+                            <th:block th:each="p : ${allPersons}">
+                                <option th:if="${p.id != person.id && p.gender?.name() != 'MALE'}"
+                                        th:value="${p.id}"
+                                        th:text="${p.fullName + ' ' + p.lifeSpan}">Name</option>
+                            </th:block>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <h2>Stiefeltern</h2>
+
+                <div class="partner-existing" th:if="${!stepParents.isEmpty()}">
+                    <div class="row-with-action" th:each="s : ${stepParents}">
+                        <span class="plink static">
+                            <span class="mini-avatar" th:classappend="${s.genderCss}" th:text="${s.initials}">AB</span>
+                            <span th:text="${s.fullName}">Name</span>
+                        </span>
+                        <span class="tag" th:text="${s.stepParentLabel}">Stiefmutter</span>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="stepFatherId">Stiefvater hinzufügen</label>
+                        <select id="stepFatherId" th:field="*{stepFatherId}">
+                            <option value="">Keiner</option>
+                            <th:block th:each="p : ${allPersons}">
+                                <option th:if="${p.id != person.id && p.id != person.fatherId && p.id != person.motherId && p.gender?.name() != 'FEMALE'}"
+                                        th:value="${p.id}"
+                                        th:text="${p.fullName + ' ' + p.lifeSpan}">Name</option>
+                            </th:block>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="stepMotherId">Stiefmutter hinzufügen</label>
+                        <select id="stepMotherId" th:field="*{stepMotherId}">
+                            <option value="">Keine</option>
+                            <th:block th:each="p : ${allPersons}">
+                                <option th:if="${p.id != person.id && p.id != person.fatherId && p.id != person.motherId && p.gender?.name() != 'MALE'}"
+                                        th:value="${p.id}"
+                                        th:text="${p.fullName + ' ' + p.lifeSpan}">Name</option>
+                            </th:block>
+                        </select>
+                    </div>
+                </div>
+                <p class="hint">
+                    Ein Stiefvater ist der Partner der Mutter, eine Stiefmutter die Partnerin des Vaters. Trage dafür
+                    zuerst die leiblichen Eltern ein. Stiefeltern werden auch automatisch erkannt, sobald ein Elternteil
+                    einen weiteren Partner hat. Ehemalige Partner zählen nicht.
+                </p>
+            </section>
+
+            <section class="form-section">
+                <h2>Partner</h2>
+
+                <div class="partner-existing" th:if="${edit && !partnerships.isEmpty()}">
+                    <div class="row-with-action" th:each="rel : ${partnerships}">
+                        <span class="plink static">
+                            <span class="mini-avatar" th:classappend="${rel.otherThan(person.id).genderCss}"
+                                  th:text="${rel.otherThan(person.id).initials}">AB</span>
+                            <span th:text="${rel.otherThan(person.id).fullName}">Name</span>
+                        </span>
+                        <span class="tag" th:classappend="${rel.type.name().toLowerCase()}" th:text="${rel.type.label}">Verheiratet</span>
+                        <button type="submit" class="btn btn-ghost btn-sm"
+                                th:attr="form=${'unlink-' + rel.id}">Trennen</button>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="partnerId" th:text="${edit} ? 'Partner hinzufügen oder Art ändern' : 'Partner'">Partner</label>
+                        <select id="partnerId" th:field="*{partnerId}">
+                            <option value="">Kein Partner</option>
+                            <th:block th:each="p : ${allPersons}">
+                                <option th:if="${p.id != person.id}"
+                                        th:value="${p.id}"
+                                        th:text="${p.fullName + ' ' + p.lifeSpan}">Name</option>
+                            </th:block>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="partnershipType">Art der Beziehung</label>
+                        <select id="partnershipType" th:field="*{partnershipType}">
+                            <option th:each="t : ${partnershipTypes}" th:value="${t.name()}" th:text="${t.label}">Verheiratet</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="hint" th:if="${edit}">
+                    Wählst du einen bereits verbundenen Partner mit einer anderen Art, wird die Beziehung geändert,
+                    zum Beispiel von „Verheiratet“ zu „Ehemalig“.
+                </p>
+            </section>
+
+            <section class="form-section">
+                <h2>Kinder</h2>
+                <div class="check-list" th:if="${allPersons.size() > 1 || !edit && !allPersons.isEmpty()}">
+                    <th:block th:each="p : ${allPersons}">
+                        <div class="check-row" th:if="${p.id != person.id}">
+                            <input type="checkbox" th:field="*{childIds}" th:value="${p.id}">
+                            <label th:for="${#ids.prev('childIds')}" th:text="${p.fullName + ' ' + p.lifeSpan}">Name</label>
+                        </div>
+                    </th:block>
+                </div>
+                <p class="muted" th:if="${allPersons.isEmpty() || (edit && allPersons.size() <= 1)}">
+                    Es gibt noch keine anderen Personen in diesem Stammbaum.
+                </p>
+                <p class="hint">
+                    Wählst du oben einen Partner, wird er bei den gewählten Kindern automatisch als zweiter Elternteil
+                    eingetragen, sofern dieser Platz frei ist.
+                </p>
+            </section>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger push-left" form="delete-person" th:if="${edit}"
+                        onclick="return confirm('Person wirklich löschen? Kinder und Partner bleiben erhalten.')">Löschen</button>
+
+                <a class="btn btn-ghost" th:if="${edit}"
+                   th:href="@{/trees/{t}(t=${familyTree.id}, selected=${person.id})}">Abbrechen</a>
+                <a class="btn btn-ghost" th:unless="${edit}"
+                   th:href="@{/trees/{t}(t=${familyTree.id})}">Abbrechen</a>
+
+                <button class="btn" type="submit">Speichern</button>
+            </div>
         </form>
 
-        <table th:if="${!persons.isEmpty()}">
-            <thead>
-            <tr>
-                <th>Name</th>
-                <th>Lebensdaten</th>
-                <th>Geburtsort</th>
-                <th>Beruf</th>
-                <th></th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="p : ${persons}">
-                <td>
-                    <a class="name" th:href="@{/trees/{t}/persons/{id}(t=${familyTree.id}, id=${p.id})}"
-                       th:text="${p.fullName}">Name</a>
-                </td>
-                <td th:text="${p.lifeSpan}"></td>
-                <td th:text="${p.birthPlace}"></td>
-                <td th:text="${p.occupation}"></td>
-                <td class="actions">
-                    <a class="btn btn-ghost btn-sm"
-                       th:href="@{/trees/{t}/persons/{id}/edit(t=${familyTree.id}, id=${p.id})}">Bearbeiten</a>
-                    <form class="inline-form"
-                          th:action="@{/trees/{t}/persons/{id}/delete(t=${familyTree.id}, id=${p.id}, back='persons')}"
-                          method="post"
-                          onsubmit="return confirm('Person wirklich löschen? Kinder und Partner bleiben erhalten.')">
-                        <button class="btn btn-danger btn-sm" type="submit">Löschen</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-
-        <div class="empty" th:if="${persons.isEmpty()}">
-            <h2 th:text="${q != null && !q.isBlank()} ? 'Keine Treffer' : 'Noch keine Personen'">Noch keine Personen</h2>
-            <p th:text="${q != null && !q.isBlank()} ? 'Probiere einen anderen Namen.' : 'Lege die erste Person an, um diesen Stammbaum zu beginnen.'"></p>
-            <a class="btn" th:unless="${q != null && !q.isBlank()}"
-               th:href="@{/trees/{t}/persons/new(t=${familyTree.id})}">Erste Person anlegen</a>
-        </div>
+        <!-- Eigene Formulare für Löschen und Trennen (HTML erlaubt keine verschachtelten Formulare) -->
+        <form id="delete-person" method="post" th:if="${edit}"
+              th:action="@{/trees/{t}/persons/{id}/delete(t=${familyTree.id}, id=${person.id})}"></form>
+        <form th:each="rel : ${partnerships}" th:id="${'unlink-' + rel.id}" method="post"
+              th:action="@{/trees/{t}/persons/{id}/partners/{rid}/delete(t=${familyTree.id}, id=${person.id}, rid=${rel.id})}"></form>
     </div>
 </main>
 </body>

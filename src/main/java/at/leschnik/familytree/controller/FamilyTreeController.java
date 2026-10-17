@@ -1,19 +1,17 @@
 package at.leschnik.familytree.controller;
 
+import at.leschnik.familytree.dto.TreeLayout;
 import at.leschnik.familytree.entity.FamilyTree;
 import at.leschnik.familytree.entity.PartnershipType;
-import at.leschnik.familytree.entity.Person;
 import at.leschnik.familytree.service.FamilyTreeService;
-import at.leschnik.familytree.service.PersonService;
-import at.leschnik.familytree.service.TreeService;
+import at.leschnik.familytree.service.PanelService;
+import at.leschnik.familytree.service.TreeLayoutService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Controller
@@ -21,8 +19,8 @@ import java.util.UUID;
 public class FamilyTreeController {
 
     private final FamilyTreeService familyTreeService;
-    private final PersonService personService;
-    private final TreeService treeService;
+    private final TreeLayoutService treeLayoutService;
+    private final PanelService panelService;
 
     @GetMapping("/trees")
     public String list(Model model) {
@@ -47,31 +45,22 @@ public class FamilyTreeController {
         return "redirect:/trees";
     }
 
-    @GetMapping({"/trees/{treeId}", "/trees/{treeId}/persons/{personId}"})
+    /** selected = Person, deren Details links angezeigt werden (optional). */
+    @GetMapping("/trees/{treeId}")
     public String view(@PathVariable UUID treeId,
-                       @PathVariable(required = false) UUID personId,
+                       @RequestParam(required = false) UUID selected,
                        Model model) {
-        FamilyTree familyTree = familyTreeService.findById(treeId);
-        List<Person> allPersons = personService.findAll(treeId, null);
+        TreeLayout layout = treeLayoutService.layout(treeId);
 
-        model.addAttribute("familyTree", familyTree);
-        model.addAttribute("allPersons", allPersons);
-
-        Optional<Person> focus = personId != null
-                ? Optional.of(personService.findInTree(treeId, personId))
-                : treeService.defaultFocus(treeId);
-
-        if (focus.isEmpty()) {
-            model.addAttribute("noPersons", true);
-            return "tree";
-        }
-
-        Person person = focus.get();
-        model.addAttribute("noPersons", false);
-        model.addAttribute("focusId", person.getId());
-        model.addAttribute("details", treeService.getDetails(person));
-        model.addAttribute("treeRoot", treeService.buildTree(treeService.findRoot(person)));
+        model.addAttribute("familyTree", familyTreeService.findById(treeId));
+        model.addAttribute("layout", layout);
+        model.addAttribute("noPersons", layout.getNodes().isEmpty());
         model.addAttribute("partnershipTypes", PartnershipType.values());
+
+        if (selected != null) {
+            model.addAttribute("panel", panelService.panel(treeId, selected));
+            model.addAttribute("selectedId", selected);
+        }
         return "tree";
     }
 }

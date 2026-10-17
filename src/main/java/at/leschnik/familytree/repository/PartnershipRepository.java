@@ -31,4 +31,14 @@ public interface PartnershipRepository extends JpaRepository<Partnership, UUID> 
             where pa.personA.id in (select p.id from Person p where p.familyTree.id = :treeId)
             """)
     void deleteAllInTree(@Param("treeId") UUID treeId);
+
+    @Query("select p from Partnership p where p.personA.familyTree.id = :treeId")
+    List<Partnership> findAllInTree(@Param("treeId") UUID treeId);
+
+    @Query("""
+            select p from Partnership p
+            where (p.personA.id = :a and p.personB.id = :b)
+               or (p.personA.id = :b and p.personB.id = :a)
+            """)
+    List<Partnership> findBetween(@Param("a") UUID a, @Param("b") UUID b);
 }

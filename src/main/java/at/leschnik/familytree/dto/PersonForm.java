@@ -45,6 +45,11 @@ public class PersonForm {
 
     private UUID motherId;
 
+    /** Stiefeltern: Partner des Vaters bzw. der Mutter, die nicht die leiblichen Eltern sind. */
+    private UUID stepFatherId;
+
+    private UUID stepMotherId;
+
     /** Neuer Partner, der beim Speichern verbunden wird. */
     private UUID partnerId;
 
@@ -52,6 +57,9 @@ public class PersonForm {
 
     /** Alle Kinder dieser Person. */
     private List<UUID> childIds = new ArrayList<>();
+
+    /** true = trotz ähnlicher Person neu anlegen. */
+    private boolean force;
 
     public static PersonForm from(Person p, List<UUID> childIds) {
         PersonForm f = new PersonForm();
